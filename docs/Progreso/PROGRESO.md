@@ -1,0 +1,50 @@
+# Progreso de implementación — CleanUp KMP
+
+Marca `[x]` solo después de: (1) aceptar el código, (2) que el módulo compile y pasen los tests unitarios de la tarea (`./gradlew :shared:testAndroidHostTest`), y (3) verificar los "Criterios de verificación" (incluyendo `@Preview` en Oleada 3).
+
+## Oleada 0 — Setup, Tema e Infraestructura
+- [x] W0-01 — Dependencias KMP en Gradle (SQLDelight, Coil 3, Navigation, Coroutines, Icons)
+- [x] W0-02 — Permisos nativos de galería (`AndroidManifest.xml`, `Info.plist`)
+- [x] W0-03 — Sistema de diseño **Obsidian Violet** (`ui/theme/` basado en `docs/Disenio/DESIGN.md`)
+- [x] W0-04 — Workflow CI en GitHub Actions (`.github/workflows/ci.yml`: Android tests/build + iOS compile)
+
+**Checkpoint:** `./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug` en verde antes de continuar con Oleada 1.
+
+## Oleada 1 — Fundacional
+- [x] W1-01 — Modelos de fotografía y agrupación mensual (`Photo.kt`, `MonthGroup.kt`)
+- [x] W1-02 — Modelos de decisión y resultado de borrado (`ClassificationDecision.kt`, `DeleteResult.kt`)
+- [ ] W1-03 — Esquema de persistencia SQLDelight (`photo_status.sq` con 5 queries)
+- [ ] W1-04 — Contrato `GalleryRepository`
+- [ ] W1-05 — Contrato `PhotoDeleter`
+- [ ] W1-06 — Contrato `PhotoStatusRepository`
+- [ ] W1-07 — Declaración `expect` de `DatabaseDriverFactory`
+
+**Checkpoint:** compilar `:shared` completo con generación de código SQLDelight antes de iniciar Oleada 2.
+
+## Oleada 2 — Lógica, tests e integraciones nativas
+- [ ] W2-01 — `GalleryRepositoryAndroid` (excluyendo `IS_TRASHED = 1`)
+- [ ] W2-02 — `GalleryRepositoryIos`
+- [ ] W2-03 — `PhotoDeleterAndroid` (`createTrashRequest` API 30+ + verificación `ContentResolver`)
+- [ ] W2-04 — `PhotoDeleterIos`
+- [ ] W2-05 — `DatabaseDriverFactory` (Android)
+- [ ] W2-06 — `DatabaseDriverFactory` (iOS)
+- [ ] W2-07 — `PhotoStatusRepositoryImpl` + tests unitarios (`commonTest`)
+- [ ] W2-08 — `GalleryViewModel` + tests unitarios (`commonTest`)
+- [ ] W2-09 — `ClassificationViewModel` + tests unitarios (`commonTest`)
+- [ ] W2-10 — `TrashSummaryViewModel` + tests unitarios (`commonTest`)
+- [ ] W2-11 — `AppContainer` y factories por plataforma (`androidMain` / `iosMain`)
+
+**Checkpoint:** todos los tests de `commonTest` en verde (`:shared:testAndroidHostTest`) y compilación Android + iOS (CI) antes de iniciar Oleada 3.
+
+## Oleada 3 — UI (Obsidian Violet) y navegación
+- [ ] W3-01 — Pantalla de galería (`GalleryScreen.kt`, `MonthCard.kt`) — Stitch `node_11442320227341849802`
+- [ ] W3-02 — Vista de permiso requerido (`PermissionRequiredView.kt`) — Stitch `node_8922276316097217587`
+- [ ] W3-03 — Pantalla de clasificación, tarjeta deslizable, visor fullscreen y Review Complete — Stitch `node_8936648180774512534`, `node_8052151170252256574`, `node_7949046912209831140`
+- [ ] W3-04 — Botones de acción y deshacer (`ActionControls.kt`) — Stitch `node_8936648180774512534`
+- [ ] W3-05 — Barra arrastrable de contador y papelera (`TrashCounterBar.kt`) — Stitch `node_8936648180774512534`
+- [ ] W3-06 — Hoja de resumen de papelera (`TrashSummarySheet.kt`, `PhotoThumbnailGrid.kt`) — Stitch `node_7479322813323795890`
+- [ ] W3-07 — Botones `Move to Trash • X MB` y `Recover All` (`TrashActionButtons.kt`) — Stitch `node_7479322813323795890`
+- [ ] W3-08 — Conexión del lanzador nativo (`DeleteRequestLauncher.android.kt`)
+- [ ] W3-09 — Grafo de navegación, `App.kt` y `MainActivity.kt`
+
+**Checkpoint final:** CI en verde (Android + iOS) y flujo completo verificado en dispositivo/emulador Android (permiso → galería → clasificación/swipe/fullscreen → pull-up papelera → Move to Trash recuperable 30 días → Review Complete).
