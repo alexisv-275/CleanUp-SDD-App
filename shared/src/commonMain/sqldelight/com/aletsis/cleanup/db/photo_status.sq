@@ -1,0 +1,28 @@
+CREATE TABLE photo_status (
+    photo_id TEXT NOT NULL PRIMARY KEY,
+    month INTEGER NOT NULL,
+    year INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+selectByMonthAndYear:
+SELECT *
+FROM photo_status
+WHERE month = ? AND year = ?;
+
+selectAll:
+SELECT *
+FROM photo_status;
+
+upsertStatus:
+INSERT OR REPLACE INTO photo_status(photo_id, month, year, status, updated_at)
+VALUES (?, ?, ?, ?, ?);
+
+deleteByMonthAndYear:
+DELETE FROM photo_status
+WHERE month = ? AND year = ?;
+
+deleteByIds:
+DELETE FROM photo_status
+WHERE photo_id IN ?;

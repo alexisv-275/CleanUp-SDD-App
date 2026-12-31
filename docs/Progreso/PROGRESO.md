@@ -13,11 +13,11 @@ Marca `[x]` solo después de: (1) aceptar el código, (2) que el módulo compile
 ## Oleada 1 — Fundacional
 - [x] W1-01 — Modelos de fotografía y agrupación mensual (`Photo.kt`, `MonthGroup.kt`)
 - [x] W1-02 — Modelos de decisión y resultado de borrado (`ClassificationDecision.kt`, `DeleteResult.kt`)
-- [ ] W1-03 — Esquema de persistencia SQLDelight (`photo_status.sq` con 5 queries)
-- [ ] W1-04 — Contrato `GalleryRepository`
-- [ ] W1-05 — Contrato `PhotoDeleter`
-- [ ] W1-06 — Contrato `PhotoStatusRepository`
-- [ ] W1-07 — Declaración `expect` de `DatabaseDriverFactory`
+- [x] W1-03 — Esquema de persistencia SQLDelight (`photo_status.sq` con 5 queries)
+- [x] W1-04 — Contrato `GalleryRepository`
+- [x] W1-05 — Contrato `PhotoDeleter`
+- [x] W1-06 — Contrato `PhotoStatusRepository`
+- [x] W1-07 — Contrato `DatabaseDriverFactory`
 
 **Checkpoint:** compilar `:shared` completo con generación de código SQLDelight antes de iniciar Oleada 2.
 
