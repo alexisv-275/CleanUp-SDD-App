@@ -22,17 +22,17 @@ Marca `[x]` solo después de: (1) aceptar el código, (2) que el módulo compile
 **Checkpoint:** compilar `:shared` completo con generación de código SQLDelight antes de iniciar Oleada 2.
 
 ## Oleada 2 — Lógica, tests e integraciones nativas
-- [ ] W2-01 — `GalleryRepositoryAndroid` (excluyendo `IS_TRASHED = 1`)
-- [ ] W2-02 — `GalleryRepositoryIos`
-- [ ] W2-03 — `PhotoDeleterAndroid` (`createTrashRequest` API 30+ + verificación `ContentResolver`)
-- [ ] W2-04 — `PhotoDeleterIos`
-- [ ] W2-05 — `DatabaseDriverFactory` (Android)
-- [ ] W2-06 — `DatabaseDriverFactory` (iOS)
-- [ ] W2-07 — `PhotoStatusRepositoryImpl` + tests unitarios (`commonTest`)
-- [ ] W2-08 — `GalleryViewModel` + tests unitarios (`commonTest`)
-- [ ] W2-09 — `ClassificationViewModel` + tests unitarios (`commonTest`)
-- [ ] W2-10 — `TrashSummaryViewModel` + tests unitarios (`commonTest`)
-- [ ] W2-11 — `AppContainer` y factories por plataforma (`androidMain` / `iosMain`)
+- [x] W2-01 — `GalleryRepositoryAndroid` (excluyendo `IS_TRASHED = 1`)
+- [x] W2-02 — `GalleryRepositoryIos`
+- [x] W2-03 — `PhotoDeleterAndroid` (`createTrashRequest` API 30+ + verificación `ContentResolver`)
+- [x] W2-04 — `PhotoDeleterIos`
+- [x] W2-05 — `DatabaseDriverFactory` (Android)
+- [x] W2-06 — `DatabaseDriverFactory` (iOS)
+- [x] W2-07 — `PhotoStatusRepositoryImpl` + tests unitarios (`androidHostTest` SQLite en memoria)
+- [x] W2-08 — `GalleryViewModel` + tests unitarios (`commonTest`)
+- [x] W2-09 — `ClassificationViewModel` + tests unitarios (`commonTest`)
+- [x] W2-10 — `TrashSummaryViewModel` + tests unitarios (`commonTest`)
+- [x] W2-11 — `AppContainer` y factories por plataforma (`androidMain` / `iosMain`)
 
 **Checkpoint:** todos los tests de `commonTest` en verde (`:shared:testAndroidHostTest`) y compilación Android + iOS (CI) antes de iniciar Oleada 3.
 
