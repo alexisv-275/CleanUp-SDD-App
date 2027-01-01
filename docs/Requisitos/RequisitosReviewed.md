@@ -21,8 +21,8 @@ Como usuario, quiero ver mi galería organizada automáticamente por mes y año 
 - **[REQ-1.1-S3]:** Mientras la aplicación se encuentre en la pantalla principal de selección, el sistema debe representar el estado de cada mes con un formato de referencia como "May, 2026 • 20/100 photos • 1.2 GB" y "20%".
 
 #### Dirigido por evento
-- **[REQ-1.1-E1]:** Cuando el usuario seleccione la tarjeta de un mes activo, el sistema debe cargar la lista de fotografías correspondientes a ese periodo y navegar a la pantalla de clasificación por tarjetas.
-- **[REQ-1.1-E2]:** Cuando el usuario seleccione un álbum completado, el sistema debe solicitar confirmación para reiniciar una nueva sesión de clasificación sobre las fotografías actualmente conservadas en ese periodo.
+- **[REQ-1.1-E1]:** Cuando el usuario seleccione la tarjeta de un mes activo (o un mes con todas las fotos revisadas pero con al menos una fotografía pendiente en la papelera, `trashedCount > 0`), el sistema debe navegar directamente a la pantalla de clasificación/revisión de ese periodo sin marcarlo como completado.
+- **[REQ-1.1-E2]:** Cuando el usuario seleccione un álbum completado (`reviewedCount >= totalPhotos && trashedCount == 0`), el sistema debe solicitar confirmación para reiniciar una nueva sesión de clasificación sobre las fotografías actualmente conservadas en ese periodo.
 
 #### Comportamiento no deseado / excepción
 - **[REQ-1.1-X1]:** Si la aplicación no cuenta con permiso para acceder a la galería multimedia del dispositivo, el sistema debe mostrar una vista de estado que explique la necesidad del permiso y proporcione acceso directo a la configuración nativa.
@@ -229,3 +229,24 @@ Como usuario, quiero que si abandono la sesión a mitad de un mes, la app recuer
 
 #### Comportamiento no deseado / excepción
 - **[REQ-3.5-X1]:** Si alguna de las fotografías previamente clasificadas fue eliminada o movida fuera de la app desde otra herramienta mientras la sesión estaba pausada, el sistema debe actualizar la lista local en la siguiente apertura, omitir el archivo inexistente y recalcular la suma total de imágenes del mes.
+
+---
+
+## Actividad 4. Papelera global de la aplicación (Global Trash Bin)
+
+### HU-4.1 Acceso al Global Trash Bin desde la galería principal
+Como usuario, quiero un icono de papelera en el encabezado de la pantalla principal (a la derecha del botón de actualizar) con un indicador numérico de las fotos acumuladas entre todos los meses, para entrar directamente a revisar todo lo que marqué para eliminar.
+
+**Criterios de aceptación**
+- **[REQ-4.1-U1]:** El encabezado de `GalleryScreen` debe incluir un botón de icono de papelera ubicado a la derecha del botón de actualizar (`Refresh`).
+- **[REQ-4.1-S1]:** Mientras existan fotografías marcadas para eliminar en uno o más meses (`totalTrashedCount > 0`), el icono debe mostrar un badge coral-red con el conteo global.
+- **[REQ-4.1-E1]:** Cuando el usuario pulse el icono de papelera, el sistema debe navegar a la pantalla dedicada `GlobalTrashScreen`.
+
+### HU-4.2 Revisión agrupada por mes y borrado definitivo global
+Como usuario, quiero ver todas las fotografías acumuladas en la papelera de la app agrupadas por mes, poder abrirlas en pantalla completa, recuperarlas individualmente o todas, y ejecutar su borrado definitivo cuando esté seguro.
+
+**Criterios de aceptación**
+- **[REQ-4.2-U1]:** `GlobalTrashScreen` debe mostrar en el encabezado `"Trash Bin"` junto al conteo global y tamaño estimado (`"12 photos • 18.4 MB"`), y agrupar las miniaturas en cuadrícula de 3 columnas por mes/año descendente (`"Dec, 2026 • 6 photos"`).
+- **[REQ-4.2-E1]:** Cuando el usuario toque una miniatura, debe abrirse el visor `FullscreenPhotoModal`; cuando toque el botón `↻` de una miniatura o `"Recover All"`, las fotos deben volver a estado `KEEP` y reflejarse inmediatamente en la galería.
+- **[REQ-4.2-E2]:** Cuando el usuario pulse `"Delete Permanently • X MB"`, el sistema debe solicitar confirmación y ejecutar el borrado definitivo nativo por lote (`MediaStore.createDeleteRequest` en Android 11+ / `PHAssetChangeRequest.deleteAssets` en iOS), limpiando `photo_status` y mostrando el espacio liberado.
+- **[REQ-4.2-X1]:** Si la papelera global está vacía, el sistema debe mostrar el estado vacío `"Trash is empty"` con botón `"Back to Gallery"`.

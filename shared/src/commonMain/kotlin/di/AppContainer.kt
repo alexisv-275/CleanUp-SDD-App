@@ -8,6 +8,7 @@ import db.PhotoStatusRepository
 import db.PhotoStatusRepositoryImpl
 import presentation.ClassificationViewModel
 import presentation.GalleryViewModel
+import presentation.GlobalTrashViewModel
 import presentation.TrashSummaryViewModel
 
 class AppContainer(
@@ -41,6 +42,12 @@ class AppContainer(
     )
 
     fun createTrashSummaryViewModel(): TrashSummaryViewModel = TrashSummaryViewModel(
+        photoDeleter = photoDeleter,
+        statusRepository = photoStatusRepository,
+    )
+
+    fun createGlobalTrashViewModel(): GlobalTrashViewModel = GlobalTrashViewModel(
+        galleryRepository = galleryRepository,
         photoDeleter = photoDeleter,
         statusRepository = photoStatusRepository,
     )

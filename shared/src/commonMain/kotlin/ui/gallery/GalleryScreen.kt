@@ -17,11 +17,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -54,6 +58,7 @@ fun GalleryScreen(
     onMonthClick: (month: Int, year: Int) -> Unit,
     onConfirmResetMonth: (month: Int, year: Int) -> Unit,
     onRefresh: () -> Unit,
+    onOpenGlobalTrash: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -84,12 +89,49 @@ fun GalleryScreen(
                 style = MaterialTheme.typography.displayLarge,
                 color = colorScheme.onBackground,
             )
-            IconButton(onClick = onRefresh) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Refresh gallery",
-                    tint = colorScheme.onSurfaceVariant,
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                IconButton(onClick = onRefresh) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = "Refresh gallery",
+                        tint = colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                IconButton(onClick = onOpenGlobalTrash) {
+                    BadgedBox(
+                        badge = {
+                            if (uiState.totalTrashedCount > 0) {
+                                Badge(
+                                    containerColor = extendedColors.trash,
+                                    contentColor = extendedColors.onTrash,
+                                ) {
+                                    Text(
+                                        text = if (uiState.totalTrashedCount > 99) {
+                                            "99+"
+                                        } else {
+                                            uiState.totalTrashedCount.toString()
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = "Open Trash Bin",
+                            tint = if (uiState.totalTrashedCount > 0) {
+                                colorScheme.onSurface
+                            } else {
+                                colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                }
             }
         }
 

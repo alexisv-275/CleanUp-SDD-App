@@ -40,15 +40,46 @@ class PhotoDeleterAndroid(
         }
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            deleteWithTrashRequestApi30(validEntries, invalidIds)
+            deleteWithMediaStoreApi30(validEntries, invalidIds, permanent = false)
         } else {
             deleteLegacyApi24To29(validEntries, invalidIds)
         }
     }
 
-    private suspend fun deleteWithTrashRequestApi30(
+    override suspend fun requestPermanentDelete(photoIds: List<String>): DeleteResult {
+        if (photoIds.isEmpty()) return DeleteResult.Success
+
+        val validEntries = mutableListOf<Pair<String, Uri>>()
+        val invalidIds = mutableListOf<String>()
+
+        for (id in photoIds) {
+            val numericId = id.toLongOrNull()
+            if (numericId != null) {
+                val uri = ContentUris.withAppendedId(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    numericId,
+                )
+                validEntries.add(id to uri)
+            } else {
+                invalidIds.add(id)
+            }
+        }
+
+        if (validEntries.isEmpty()) {
+            return DeleteResult.PartialSuccess(failedIds = invalidIds)
+        }
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            deleteWithMediaStoreApi30(validEntries, invalidIds, permanent = true)
+        } else {
+            deleteLegacyApi24To29(validEntries, invalidIds)
+        }
+    }
+
+    private suspend fun deleteWithMediaStoreApi30(
         validEntries: List<Pair<String, Uri>>,
-        invalidIds: List<String>
+        invalidIds: List<String>,
+        permanent: Boolean,
     ): DeleteResult {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return DeleteResult.Cancelled
@@ -56,7 +87,11 @@ class PhotoDeleterAndroid(
 
         val launcher = onLaunchIntentSender ?: return DeleteResult.Cancelled
         val uris = validEntries.map { it.second }
-        val pendingIntent = MediaStore.createTrashRequest(context.contentResolver, uris, true)
+        val pendingIntent = if (permanent) {
+            MediaStore.createDeleteRequest(context.contentResolver, uris)
+        } else {
+            MediaStore.createTrashRequest(context.contentResolver, uris, true)
+        }
 
         val confirmed = launcher(pendingIntent.intentSender)
         if (!confirmed) {
@@ -64,7 +99,7 @@ class PhotoDeleterAndroid(
         }
 
         val validIds = validEntries.map { it.first }
-        val stillActiveIds = queryStillActiveIds(validIds, excludeTrashed = true)
+        val stillActiveIds = queryStillActiveIds(validIds, excludeTrashed = !permanent)
         val failedIds = buildList {
             addAll(stillActiveIds)
             addAll(invalidIds)

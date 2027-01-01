@@ -137,7 +137,7 @@ class GalleryViewModel(
             totalSizeBytes = totalSizeBytes,
             trashedSizeBytes = trashedSizeBytes,
             progressPercent = progressPercent,
-            isCompleted = totalPhotos > 0 && reviewedCount >= totalPhotos,
+            isCompleted = totalPhotos > 0 && reviewedCount >= totalPhotos && trashedCount == 0,
         )
     }
 

@@ -57,11 +57,13 @@ interface GalleryRepository {
 ```kotlin
 interface PhotoDeleter {
     suspend fun requestBatchDelete(photoIds: List<String>): DeleteResult
+    suspend fun requestPermanentDelete(photoIds: List<String>): DeleteResult
 }
 ```
 
 - `androidMain/kotlin/data/PhotoDeleterAndroid.kt`:
-  - En **Android 11+ (API 30+):** usa `MediaStore.createTrashRequest(contentResolver, uris, true)` + `IntentSenderRequest` para mover el lote a la papelera del sistema (recuperable por 30 días) en un único diálogo.
+  - `requestBatchDelete()` (papelera por mes, recuperable 30 días): usa `MediaStore.createTrashRequest(contentResolver, uris, true)` en API 30+.
+  - `requestPermanentDelete()` (Global Trash Bin, borrado definitivo): usa `MediaStore.createDeleteRequest(contentResolver, uris)` en API 30+ (fallback `ContentResolver.delete` en API 24–29) y verifica post-operación en `ContentResolver`.
   - En **Android 10 y menores (API 24–29)** si se mantiene `minSdk = 24`: fallback controlado vía `ContentResolver.delete` (manejando `RecoverableSecurityException` en API 29).
   - **Verificación post-operación:** tras recibir `RESULT_OK`, re-consulta `ContentResolver` para comprobar qué IDs realmente salieron de la galería activa (marcados `IS_TRASHED = 1` o eliminados) y devolver `Success` o `Partial(failedIds)` sin borrados fantasma.
 - `iosMain/kotlin/data/PhotoDeleterIos.kt` → usa `PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.deleteAssets(...) }`, que en iOS mueve el lote a *Recently Deleted* por 30 días en un único diálogo nativo.
@@ -115,6 +117,7 @@ Ficheros nuevos:
 - `commonMain/kotlin/presentation/GalleryViewModel.kt` — recibe `GalleryRepository` y `PhotoStatusRepository`; cruza las fotos del dispositivo con su estado persistido y expone `StateFlow<GalleryUiState>` (meses con `reviewedCount`, `trashedCount`, espacio y resumen global) + acción `resetMonth(month, year)`.
 - `commonMain/kotlin/presentation/ClassificationViewModel.kt` — recibe `GalleryRepository`, `PhotoStatusRepository` e `ImageLoader`; maneja pila de tarjetas, historial de undo, precarga de las siguientes 2 fotos, visor fullscreen y sincronización reactiva con la papelera del mes.
 - `commonMain/kotlin/presentation/TrashSummaryViewModel.kt` — recibe `PhotoDeleter` y `PhotoStatusRepository`; maneja cuadrícula de resumen, recuperación individual (`KEPT`) y masiva (`Recover All`), y disparo de `requestBatchDelete()` actualizando `photo_status` y notificando el cambio al mes activo.
+- `commonMain/kotlin/presentation/GlobalTrashViewModel.kt` — recibe `GalleryRepository`, `PhotoDeleter` y `PhotoStatusRepository`; agrupa todas las fotos en estado `DELETE` por `(year, month)` descendente, permite recuperación individual/masiva y dispara `requestPermanentDelete()` desde `GlobalTrashScreen`.
 
 Cada ViewModel expone un único `UiState` inmutable por pantalla; las pantallas Compose solo leen ese estado y envían eventos, sin lógica de negocio embebida en la UI.
 
@@ -130,7 +133,7 @@ Todas las tareas de la Oleada 3 referencian explícitamente su pantalla en Stitc
 
 ## 9. Navegación
 
-`commonMain/kotlin/navigation/AppNavGraph.kt` — define las rutas principales: `Gallery` y `Classification/{month}/{year}`, con `TrashSummarySheet` como hoja inferior arrastrable superpuesta a `Classification` (conservando el contexto por debajo, según REQ-2.5-X1) y `FullscreenPhotoViewer` como overlay modal full-bleed sobre `#05040A`.
+`commonMain/kotlin/navigation/AppNavGraph.kt` — define las rutas principales: `Gallery`, `Classification/{month}/{year}` y `GlobalTrash`, con `TrashSummarySheet` como hoja inferior arrastrable superpuesta a `Classification` (conservando el contexto por debajo, según REQ-2.5-X1) y `FullscreenPhotoViewer` como overlay modal full-bleed sobre `#05040A`.
 
 ## 10. Verificación, tests y CI
 

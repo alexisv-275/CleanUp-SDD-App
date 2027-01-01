@@ -30,10 +30,12 @@ import kotlinx.coroutines.launch
 import ui.classification.ClassificationScreen
 import ui.gallery.GalleryScreen
 import ui.theme.LocalCleanUpColors
+import ui.trash.GlobalTrashScreen
 import ui.trash.TrashSummarySheet
 import ui.util.formatBytes
 
 private const val ROUTE_GALLERY = "gallery"
+private const val ROUTE_GLOBAL_TRASH = "global_trash"
 private const val ROUTE_CLASSIFICATION = "classification/{month}/{year}"
 
 private fun classificationRoute(month: Int, year: Int): String = "classification/$month/$year"
@@ -73,6 +75,42 @@ fun AppNavGraph(
                         navController.navigate(classificationRoute(month, year))
                     },
                     onRefresh = { galleryViewModel.refresh() },
+                    onOpenGlobalTrash = {
+                        navController.navigate(ROUTE_GLOBAL_TRASH)
+                    },
+                )
+            }
+
+            composable(ROUTE_GLOBAL_TRASH) {
+                val globalTrashViewModel = remember(appContainer) {
+                    appContainer.createGlobalTrashViewModel()
+                }
+                val globalTrashState by globalTrashViewModel.uiState.collectAsState()
+
+                GlobalTrashScreen(
+                    uiState = globalTrashState,
+                    onBackClick = {
+                        galleryViewModel.refresh()
+                        navController.popBackStack()
+                    },
+                    onRecoverPhoto = { photoId, month, year ->
+                        globalTrashViewModel.recoverPhoto(photoId, month, year)
+                        galleryViewModel.refresh()
+                    },
+                    onRecoverAll = {
+                        globalTrashViewModel.recoverAll()
+                        galleryViewModel.refresh()
+                    },
+                    onConfirmPermanentDelete = {
+                        globalTrashViewModel.confirmPermanentDelete { freedBytes ->
+                            galleryViewModel.refresh()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = "Permanently deleted • ${formatBytes(freedBytes)} freed",
+                                )
+                            }
+                        }
+                    },
                 )
             }
 

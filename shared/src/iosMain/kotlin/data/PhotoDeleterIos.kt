@@ -43,6 +43,9 @@ class PhotoDeleterIos : PhotoDeleter {
         }
     }
 
+    override suspend fun requestPermanentDelete(photoIds: List<String>): DeleteResult =
+        requestBatchDelete(photoIds)
+
     private fun findRemainingAssetIds(photoIds: List<String>): List<String> {
         val remaining = PHAsset.fetchAssetsWithLocalIdentifiers(photoIds, null)
         val count = remaining.count.toInt()

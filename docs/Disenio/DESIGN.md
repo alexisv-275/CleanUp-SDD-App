@@ -14,12 +14,14 @@ CleanUp is a fast, modern photo-cleaning app for Android and iOS where users rev
 
 | Screen | Stitch Node ID | SDD Task(s) |
 |---|---|---|
-| Gallery — Monthly Overview | `node_11442320227341849802` | `W3-01` |
+| Gallery — Monthly Overview | `node_11442320227341849802` | `W3-01`, `W4-03` |
 | Photo Classification — Active Swipe | `node_8936648180774512534` | `W3-03`, `W3-04`, `W3-05` |
-| Fullscreen Photo Preview | `node_8052151170252256574` | `W3-03` |
+| Fullscreen Photo Preview | `node_8052151170252256574` | `W3-03`, `W4-04` |
 | Trash Bin — Expanded Bottom Sheet | `node_7479322813323795890` | `W3-06`, `W3-07` |
 | Review Complete | `node_7949046912209831140` | `W3-03`, `W3-06` |
 | Permission Required | `node_8922276316097217587` | `W3-02` |
+| Global Trash Bin — Populated | `node_10710742497497424459` | `W4-04` |
+| Global Trash Bin — Empty State | `node_16125815173247992202` | `W4-04` |
 
 ## Colors
 

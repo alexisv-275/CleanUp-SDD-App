@@ -122,7 +122,7 @@ class GalleryViewModelTest {
         assertEquals(50, may.progressPercent)
         assertFalse(may.isCompleted)
 
-        // April 2026 second (completed)
+        // April 2026 second (all reviewed, but 1 photo still pending in trash -> NOT completed)
         val april = state.months[1]
         assertEquals(4, april.month)
         assertEquals(2026, april.year)
@@ -133,7 +133,7 @@ class GalleryViewModelTest {
         assertEquals(3_000L, april.totalSizeBytes)
         assertEquals(2_000L, april.trashedSizeBytes)
         assertEquals(100, april.progressPercent)
-        assertTrue(april.isCompleted)
+        assertFalse(april.isCompleted)
 
         // Global summary
         assertEquals(6, state.totalPhotosCount)
@@ -160,7 +160,7 @@ class GalleryViewModelTest {
         val statusRepo = FakePhotoStatusRepository().apply {
             seed("a1", 4, 2026, ClassificationDecision.KEEP)
             seed("a2", 4, 2026, ClassificationDecision.DELETE)
-            seed("m1", 5, 2026, ClassificationDecision.DELETE)
+            seed("m1", 5, 2026, ClassificationDecision.KEEP)
         }
 
         val viewModel = GalleryViewModel(
@@ -185,8 +185,8 @@ class GalleryViewModelTest {
         assertEquals(0, april.progressPercent)
         assertFalse(april.isCompleted)
         assertEquals(1, state.totalReviewedCount)
-        assertEquals(1, state.totalTrashedCount)
-        assertEquals(3_000L, state.totalTrashedBytes)
+        assertEquals(0, state.totalTrashedCount)
+        assertEquals(0L, state.totalTrashedBytes)
     }
 
     @Test

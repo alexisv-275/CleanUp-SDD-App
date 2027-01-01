@@ -47,4 +47,11 @@ Marca `[x]` solo después de: (1) aceptar el código, (2) que el módulo compile
 - [x] W3-08 — Conexión del lanzador nativo (`DeleteRequestLauncher.android.kt`)
 - [x] W3-09 — Grafo de navegación, `App.kt` y `MainActivity.kt`
 
-**Checkpoint final:** CI en verde (Android + iOS) y flujo completo verificado en dispositivo/emulador Android (permiso → galería → clasificación/swipe/fullscreen → pull-up papelera → Move to Trash recuperable 30 días → Review Complete).
+**Checkpoint final MVP:** CI en verde (Android + iOS) y flujo completo verificado en dispositivo/emulador Android.
+
+## Oleada 4 — Global Trash Bin y Borrado Definitivo
+- [x] W4-01 — `PhotoDeleter.requestPermanentDelete` (`createDeleteRequest` Android / iOS)
+- [x] W4-02 — `GlobalTrashViewModel` + tests unitarios (`commonTest`) + `AppContainer`
+- [x] W4-03 — Icono de Global Trash Bin con badge en `GalleryScreen` — Stitch `node_11442320227341849802`
+- [x] W4-04 — Pantalla `GlobalTrashScreen` (poblada + estado vacío) — Stitch `node_10710742497497424459`, `node_16125815173247992202`
+- [x] W4-05 — Ruta `global_trash` en `AppNavGraph` + verificación CI (Android + iOS)
