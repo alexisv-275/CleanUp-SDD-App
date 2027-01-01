@@ -142,6 +142,8 @@ fun AppNavGraph(
 
                 if (isTrashSheetOpen) {
                     TrashSummarySheet(
+                        month = month,
+                        year = year,
                         uiState = trashState,
                         onDismiss = { isTrashSheetOpen = false },
                         onRecoverPhoto = { photoId ->

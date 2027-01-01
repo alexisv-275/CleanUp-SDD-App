@@ -15,9 +15,17 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import model.Photo
 import presentation.TrashSummaryUiState
+import ui.classification.FullscreenPhotoModal
 import ui.theme.CleanUpSpacing
 import ui.theme.LocalCleanUpColors
 import ui.theme.TabularMonoSmall
@@ -27,6 +35,8 @@ import ui.util.formatPhotoCount
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrashSummarySheet(
+    month: Int,
+    year: Int,
     uiState: TrashSummaryUiState,
     onDismiss: () -> Unit,
     onRecoverPhoto: (String) -> Unit,
@@ -37,6 +47,7 @@ fun TrashSummarySheet(
     val extendedColors = LocalCleanUpColors.current
     val colorScheme = MaterialTheme.colorScheme
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var previewPhoto by remember { mutableStateOf<Photo?>(null) }
 
     ModalBottomSheet(
         onDismissRequest = {
@@ -89,6 +100,7 @@ fun TrashSummarySheet(
                 photos = uiState.trashedPhotos,
                 enabled = !uiState.isDeleting,
                 onRecoverPhoto = onRecoverPhoto,
+                onPhotoClick = { photo -> previewPhoto = photo },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 140.dp, max = 380.dp),
@@ -103,6 +115,21 @@ fun TrashSummarySheet(
                 isDeleting = uiState.isDeleting,
                 onConfirmTrashClick = onConfirmTrash,
                 onRecoverAllClick = onRecoverAll,
+            )
+        }
+    }
+
+    val selectedPhoto = previewPhoto
+    if (selectedPhoto != null) {
+        Dialog(
+            onDismissRequest = { previewPhoto = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            FullscreenPhotoModal(
+                photo = selectedPhoto,
+                month = month,
+                year = year,
+                onDismiss = { previewPhoto = null },
             )
         }
     }

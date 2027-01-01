@@ -37,6 +37,7 @@ fun PhotoThumbnailGrid(
     photos: List<Photo>,
     enabled: Boolean,
     onRecoverPhoto: (String) -> Unit,
+    onPhotoClick: (Photo) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val extendedColors = LocalCleanUpColors.current
@@ -57,7 +58,8 @@ fun PhotoThumbnailGrid(
                 modifier = Modifier
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(extendedColors.surfaceContainerHigh),
+                    .background(extendedColors.surfaceContainerHigh)
+                    .clickable(enabled = enabled) { onPhotoClick(photo) },
             ) {
                 AsyncImage(
                     model = photo.uri,

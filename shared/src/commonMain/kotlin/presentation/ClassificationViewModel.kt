@@ -275,7 +275,9 @@ class ClassificationViewModel(
     }
 
     companion object {
-        const val SWIPE_THRESHOLD_FRACTION: Float = 0.30f
+        const val SWIPE_THRESHOLD_FRACTION: Float = 0.22f
+        const val FLING_MIN_DISTANCE_FRACTION: Float = 0.10f
+        const val FLING_VELOCITY_THRESHOLD_DP_PER_SEC: Float = 650f
         const val PRELOAD_AHEAD_COUNT: Int = 2
     }
 }

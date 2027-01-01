@@ -65,7 +65,9 @@ class ClassificationViewModelTest {
 
     @Test
     fun swipeThresholdConstantMatchesSpecification() {
-        assertEquals(0.30f, ClassificationViewModel.SWIPE_THRESHOLD_FRACTION)
+        assertEquals(0.22f, ClassificationViewModel.SWIPE_THRESHOLD_FRACTION)
+        assertEquals(0.10f, ClassificationViewModel.FLING_MIN_DISTANCE_FRACTION)
+        assertEquals(650f, ClassificationViewModel.FLING_VELOCITY_THRESHOLD_DP_PER_SEC)
     }
 
     @Test

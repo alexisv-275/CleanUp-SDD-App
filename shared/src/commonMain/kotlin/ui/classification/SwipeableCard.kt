@@ -30,9 +30,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,10 +68,16 @@ fun SwipeableCardStack(
 ) {
     val extendedColors = LocalCleanUpColors.current
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
     var cardWidthPx by remember { mutableFloatStateOf(1f) }
     val offsetX = remember(activePhoto.id) { Animatable(0f) }
 
     val thresholdFraction = ClassificationViewModel.SWIPE_THRESHOLD_FRACTION
+    val flingMinDistanceFraction = ClassificationViewModel.FLING_MIN_DISTANCE_FRACTION
+    val flingVelocityThresholdPx = with(density) {
+        ClassificationViewModel.FLING_VELOCITY_THRESHOLD_DP_PER_SEC.dp.toPx()
+    }
 
     LaunchedEffect(activePhoto.id, programmaticSwipe) {
         val direction = programmaticSwipe ?: return@LaunchedEffect
@@ -142,18 +152,36 @@ fun SwipeableCardStack(
                     rotationZ = rotationDegrees
                 }
                 .pointerInput(activePhoto.id) {
+                    val velocityTracker = VelocityTracker()
+                    var crossedThreshold = false
+
                     detectHorizontalDragGestures(
+                        onDragStart = {
+                            velocityTracker.resetTracking()
+                            crossedThreshold = false
+                        },
                         onDragEnd = {
                             val thresholdPx = cardWidthPx * thresholdFraction
+                            val flingMinPx = cardWidthPx * flingMinDistanceFraction
+                            val velocityX = velocityTracker.calculateVelocity().x
+
+                            val triggerLeft = offsetX.value <= -thresholdPx ||
+                                (velocityX <= -flingVelocityThresholdPx && offsetX.value <= -flingMinPx)
+                            val triggerRight = offsetX.value >= thresholdPx ||
+                                (velocityX >= flingVelocityThresholdPx && offsetX.value >= flingMinPx)
+
                             when {
-                                offsetX.value <= -thresholdPx -> {
+                                triggerLeft -> {
+                                    if (!crossedThreshold) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
                                     scope.launch {
                                         var completed = false
                                         try {
                                             onAnimationStarted()
                                             offsetX.animateTo(
                                                 targetValue = -(cardWidthPx * 1.35f),
-                                                animationSpec = tween(durationMillis = 200),
+                                                animationSpec = tween(durationMillis = 190),
                                             )
                                             completed = true
                                         } finally {
@@ -165,14 +193,17 @@ fun SwipeableCardStack(
                                     }
                                 }
 
-                                offsetX.value >= thresholdPx -> {
+                                triggerRight -> {
+                                    if (!crossedThreshold) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
                                     scope.launch {
                                         var completed = false
                                         try {
                                             onAnimationStarted()
                                             offsetX.animateTo(
                                                 targetValue = cardWidthPx * 1.35f,
-                                                animationSpec = tween(durationMillis = 200),
+                                                animationSpec = tween(durationMillis = 190),
                                             )
                                             completed = true
                                         } finally {
@@ -198,13 +229,22 @@ fun SwipeableCardStack(
                             }
                         },
                         onDragCancel = {
+                            crossedThreshold = false
                             scope.launch {
                                 offsetX.animateTo(0f, animationSpec = spring())
                             }
                         },
-                        onHorizontalDrag = { _, dragAmount ->
+                        onHorizontalDrag = { change, dragAmount ->
+                            velocityTracker.addPosition(change.uptimeMillis, change.position)
+                            val nextOffset = offsetX.value + dragAmount
+                            val thresholdPx = cardWidthPx * thresholdFraction
+                            val nowCrossed = abs(nextOffset) >= thresholdPx
+                            if (nowCrossed && !crossedThreshold) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            crossedThreshold = nowCrossed
                             scope.launch {
-                                offsetX.snapTo(offsetX.value + dragAmount)
+                                offsetX.snapTo(nextOffset)
                             }
                         },
                     )
