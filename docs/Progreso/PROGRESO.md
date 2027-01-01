@@ -37,14 +37,14 @@ Marca `[x]` solo después de: (1) aceptar el código, (2) que el módulo compile
 **Checkpoint:** todos los tests de `commonTest` en verde (`:shared:testAndroidHostTest`) y compilación Android + iOS (CI) antes de iniciar Oleada 3.
 
 ## Oleada 3 — UI (Obsidian Violet) y navegación
-- [ ] W3-01 — Pantalla de galería (`GalleryScreen.kt`, `MonthCard.kt`) — Stitch `node_11442320227341849802`
-- [ ] W3-02 — Vista de permiso requerido (`PermissionRequiredView.kt`) — Stitch `node_8922276316097217587`
-- [ ] W3-03 — Pantalla de clasificación, tarjeta deslizable, visor fullscreen y Review Complete — Stitch `node_8936648180774512534`, `node_8052151170252256574`, `node_7949046912209831140`
-- [ ] W3-04 — Botones de acción y deshacer (`ActionControls.kt`) — Stitch `node_8936648180774512534`
-- [ ] W3-05 — Barra arrastrable de contador y papelera (`TrashCounterBar.kt`) — Stitch `node_8936648180774512534`
-- [ ] W3-06 — Hoja de resumen de papelera (`TrashSummarySheet.kt`, `PhotoThumbnailGrid.kt`) — Stitch `node_7479322813323795890`
-- [ ] W3-07 — Botones `Move to Trash • X MB` y `Recover All` (`TrashActionButtons.kt`) — Stitch `node_7479322813323795890`
-- [ ] W3-08 — Conexión del lanzador nativo (`DeleteRequestLauncher.android.kt`)
-- [ ] W3-09 — Grafo de navegación, `App.kt` y `MainActivity.kt`
+- [x] W3-01 — Pantalla de galería (`GalleryScreen.kt`, `MonthCard.kt`) — Stitch `node_11442320227341849802`
+- [x] W3-02 — Vista de permiso requerido (`PermissionRequiredView.kt`) — Stitch `node_8922276316097217587`
+- [x] W3-03 — Pantalla de clasificación, tarjeta deslizable, visor fullscreen y Review Complete — Stitch `node_8936648180774512534`, `node_8052151170252256574`, `node_7949046912209831140`
+- [x] W3-04 — Botones de acción y deshacer (`ActionControls.kt`) — Stitch `node_8936648180774512534`
+- [x] W3-05 — Barra arrastrable de contador y papelera (`TrashCounterBar.kt`) — Stitch `node_8936648180774512534`
+- [x] W3-06 — Hoja de resumen de papelera (`TrashSummarySheet.kt`, `PhotoThumbnailGrid.kt`) — Stitch `node_7479322813323795890`
+- [x] W3-07 — Botones `Move to Trash • X MB` y `Recover All` (`TrashActionButtons.kt`) — Stitch `node_7479322813323795890`
+- [x] W3-08 — Conexión del lanzador nativo (`DeleteRequestLauncher.android.kt`)
+- [x] W3-09 — Grafo de navegación, `App.kt` y `MainActivity.kt`
 
 **Checkpoint final:** CI en verde (Android + iOS) y flujo completo verificado en dispositivo/emulador Android (permiso → galería → clasificación/swipe/fullscreen → pull-up papelera → Move to Trash recuperable 30 días → Review Complete).
