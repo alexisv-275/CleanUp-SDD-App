@@ -71,22 +71,29 @@ fun SwipeableCardStack(
 
     LaunchedEffect(activePhoto.id, programmaticSwipe) {
         val direction = programmaticSwipe ?: return@LaunchedEffect
-        onAnimationStarted()
         val targetX = if (direction == SwipeDirection.LEFT) {
             -(cardWidthPx * 1.35f)
         } else {
             cardWidthPx * 1.35f
         }
-        offsetX.animateTo(
-            targetValue = targetX,
-            animationSpec = tween(durationMillis = 220),
-        )
-        if (direction == SwipeDirection.LEFT) {
-            onSwipeLeft()
-        } else {
-            onSwipeRight()
+        var completed = false
+        try {
+            onAnimationStarted()
+            offsetX.animateTo(
+                targetValue = targetX,
+                animationSpec = tween(durationMillis = 220),
+            )
+            completed = true
+        } finally {
+            onAnimationFinished()
         }
-        onAnimationFinished()
+        if (completed) {
+            if (direction == SwipeDirection.LEFT) {
+                onSwipeLeft()
+            } else {
+                onSwipeRight()
+            }
+        }
     }
 
     val dragProgress = (offsetX.value / (cardWidthPx * thresholdFraction).coerceAtLeast(1f))
@@ -141,25 +148,39 @@ fun SwipeableCardStack(
                             when {
                                 offsetX.value <= -thresholdPx -> {
                                     scope.launch {
-                                        onAnimationStarted()
-                                        offsetX.animateTo(
-                                            targetValue = -(cardWidthPx * 1.35f),
-                                            animationSpec = tween(durationMillis = 200),
-                                        )
-                                        onSwipeLeft()
-                                        onAnimationFinished()
+                                        var completed = false
+                                        try {
+                                            onAnimationStarted()
+                                            offsetX.animateTo(
+                                                targetValue = -(cardWidthPx * 1.35f),
+                                                animationSpec = tween(durationMillis = 200),
+                                            )
+                                            completed = true
+                                        } finally {
+                                            onAnimationFinished()
+                                        }
+                                        if (completed) {
+                                            onSwipeLeft()
+                                        }
                                     }
                                 }
 
                                 offsetX.value >= thresholdPx -> {
                                     scope.launch {
-                                        onAnimationStarted()
-                                        offsetX.animateTo(
-                                            targetValue = cardWidthPx * 1.35f,
-                                            animationSpec = tween(durationMillis = 200),
-                                        )
-                                        onSwipeRight()
-                                        onAnimationFinished()
+                                        var completed = false
+                                        try {
+                                            onAnimationStarted()
+                                            offsetX.animateTo(
+                                                targetValue = cardWidthPx * 1.35f,
+                                                animationSpec = tween(durationMillis = 200),
+                                            )
+                                            completed = true
+                                        } finally {
+                                            onAnimationFinished()
+                                        }
+                                        if (completed) {
+                                            onSwipeRight()
+                                        }
                                     }
                                 }
 
