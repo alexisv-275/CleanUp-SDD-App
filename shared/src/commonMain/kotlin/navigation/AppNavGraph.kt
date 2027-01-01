@@ -24,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.savedstate.read
 import di.AppContainer
 import kotlinx.coroutines.launch
 import ui.classification.ClassificationScreen
@@ -82,8 +83,8 @@ fun AppNavGraph(
                     navArgument("year") { type = NavType.IntType },
                 ),
             ) { backStackEntry ->
-                val month = backStackEntry.arguments?.getInt("month") ?: 1
-                val year = backStackEntry.arguments?.getInt("year") ?: 2026
+                val month = backStackEntry.arguments?.read { getIntOrNull("month") } ?: 1
+                val year = backStackEntry.arguments?.read { getIntOrNull("year") } ?: 2026
 
                 val classificationViewModel = remember(appContainer, month, year) {
                     appContainer.createClassificationViewModel(month, year)
