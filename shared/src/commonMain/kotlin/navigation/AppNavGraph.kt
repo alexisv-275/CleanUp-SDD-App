@@ -196,13 +196,13 @@ fun AppNavGraph(
                             isTrashSheetOpen = false
                         },
                         onConfirmTrash = {
-                            trashSummaryViewModel.confirmMoveToTrash { freedBytes ->
+                            trashSummaryViewModel.confirmMoveToTrash { movedBytes ->
                                 isTrashSheetOpen = false
                                 classificationViewModel.syncExternalTrashChange()
                                 galleryViewModel.refresh()
                                 scope.launch {
                                     snackbarHostState.showSnackbar(
-                                        message = "Moved to Trash • ${formatBytes(freedBytes)} freed",
+                                        message = "Sent to Trash Bin • ${formatBytes(movedBytes)}",
                                     )
                                 }
                             }

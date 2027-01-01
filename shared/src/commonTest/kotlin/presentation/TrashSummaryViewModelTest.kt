@@ -151,7 +151,7 @@ class TrashSummaryViewModelTest {
     }
 
     @Test
-    fun confirmMoveToTrashSuccessClearsListAndStatusesAndInvokesCallback() = runTest {
+    fun confirmMoveToTrashTransitionsStagedPhotosToInTrashAndInvokesCallback() = runTest {
         val deleter = FakePhotoDeleter(result = DeleteResult.Success)
         val statusRepo = FakePhotoStatusRepository().apply {
             sampleTrashed().forEach { statuses[it.id] = ClassificationDecision.DELETE }
@@ -163,8 +163,8 @@ class TrashSummaryViewModelTest {
         )
         viewModel.setTrashedPhotos(month = 5, year = 2026, photos = sampleTrashed())
 
-        var callbackFreedBytes: Long? = null
-        viewModel.confirmMoveToTrash { freed -> callbackFreedBytes = freed }
+        var callbackMovedBytes: Long? = null
+        viewModel.confirmMoveToTrash { moved -> callbackMovedBytes = moved }
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -174,16 +174,19 @@ class TrashSummaryViewModelTest {
         assertFalse(state.canConfirmTrash)
         assertFalse(state.canRecoverAll)
         assertEquals(7_000L, state.lastFreedBytes)
-        assertEquals(7_000L, callbackFreedBytes)
-        assertTrue(statusRepo.statuses.isEmpty())
-        assertEquals(listOf("p1", "p2", "p3"), statusRepo.clearedBatches.single())
+        assertEquals(7_000L, callbackMovedBytes)
+        assertEquals(0, deleter.callCount)
+        assertEquals(ClassificationDecision.IN_TRASH, statusRepo.statuses["p1"])
+        assertEquals(ClassificationDecision.IN_TRASH, statusRepo.statuses["p2"])
+        assertEquals(ClassificationDecision.IN_TRASH, statusRepo.statuses["p3"])
     }
 
     @Test
-    fun confirmMoveToTrashCancelledKeepsListIntact() = runTest {
-        val deleter = FakePhotoDeleter(result = DeleteResult.Cancelled)
+    fun confirmMoveToTrashRollsBackOnStorageError() = runTest {
+        val deleter = FakePhotoDeleter()
         val statusRepo = FakePhotoStatusRepository().apply {
             sampleTrashed().forEach { statuses[it.id] = ClassificationDecision.DELETE }
+            failOnSavePhotoId = "p2"
         }
         val viewModel = TrashSummaryViewModel(
             photoDeleter = deleter,
@@ -198,70 +201,11 @@ class TrashSummaryViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(3, state.trashedPhotos.size)
-        assertEquals(7_000L, state.totalBytes)
         assertFalse(state.isDeleting)
         assertTrue(state.canConfirmTrash)
-        assertTrue(state.canRecoverAll)
-        assertNull(state.lastFreedBytes)
-        assertFalse(callbackCalled)
-        assertEquals(3, statusRepo.statuses.size)
-        assertTrue(statusRepo.clearedBatches.isEmpty())
-    }
-
-    @Test
-    fun confirmMoveToTrashPartialSuccessRetainsOnlyFailedPhotos() = runTest {
-        val deleter = FakePhotoDeleter(result = DeleteResult.PartialSuccess(failedIds = listOf("p2")))
-        val statusRepo = FakePhotoStatusRepository().apply {
-            sampleTrashed().forEach { statuses[it.id] = ClassificationDecision.DELETE }
-        }
-        val viewModel = TrashSummaryViewModel(
-            photoDeleter = deleter,
-            statusRepository = statusRepo,
-            dispatcher = StandardTestDispatcher(testScheduler),
-        )
-        viewModel.setTrashedPhotos(month = 5, year = 2026, photos = sampleTrashed())
-
-        viewModel.confirmMoveToTrash()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertEquals(listOf("p2"), state.trashedPhotos.map { it.id })
-        assertEquals(2_500L, state.totalBytes)
-        assertFalse(state.isDeleting)
-        assertTrue(state.canConfirmTrash)
-        assertTrue(state.canRecoverAll)
-        assertEquals(4_500L, state.lastFreedBytes)
         assertNotNull(state.errorMessage)
-        assertEquals(listOf("p1", "p3"), statusRepo.clearedBatches.single())
+        assertFalse(callbackCalled)
+        assertEquals(ClassificationDecision.DELETE, statusRepo.statuses["p1"])
         assertEquals(ClassificationDecision.DELETE, statusRepo.statuses["p2"])
-        assertFalse(statusRepo.statuses.containsKey("p1"))
-        assertFalse(statusRepo.statuses.containsKey("p3"))
-    }
-
-    @Test
-    fun duplicateConfirmCallsWhileDeletingAreIgnored() = runTest {
-        val gate = CompletableDeferred<Unit>()
-        val deleter = FakePhotoDeleter(result = DeleteResult.Success, gate = gate)
-        val statusRepo = FakePhotoStatusRepository()
-        val viewModel = TrashSummaryViewModel(
-            photoDeleter = deleter,
-            statusRepository = statusRepo,
-            dispatcher = StandardTestDispatcher(testScheduler),
-        )
-        viewModel.setTrashedPhotos(month = 5, year = 2026, photos = sampleTrashed())
-
-        viewModel.confirmMoveToTrash()
-        assertTrue(viewModel.uiState.value.isDeleting)
-        assertFalse(viewModel.uiState.value.canConfirmTrash)
-        assertFalse(viewModel.uiState.value.canRecoverAll)
-
-        // Second call while deleting must be ignored (REQ-3.3-S1)
-        viewModel.confirmMoveToTrash()
-
-        gate.complete(Unit)
-        advanceUntilIdle()
-
-        assertEquals(1, deleter.callCount)
-        assertFalse(viewModel.uiState.value.isDeleting)
     }
 }

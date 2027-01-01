@@ -152,67 +152,47 @@ class TrashSummaryViewModel(
         }
 
         scope.launch {
+            val movedIds = mutableListOf<String>()
             try {
-                val ids = photosToDelete.map { it.id }
-                when (val result = photoDeleter.requestBatchDelete(ids)) {
-                    DeleteResult.Success -> {
-                        statusRepository.clearStatuses(ids)
-                        val freedBytes = photosToDelete.sumOf { it.sizeBytes }
-                        _uiState.value = TrashSummaryUiState(
-                            trashedPhotos = emptyList(),
-                            totalBytes = 0L,
-                            isDeleting = false,
-                            canConfirmTrash = false,
-                            canRecoverAll = false,
-                            lastFreedBytes = freedBytes,
-                            errorMessage = null,
-                        )
-                        onCompleted(freedBytes)
-                    }
-
-                    is DeleteResult.PartialSuccess -> {
-                        val failedIds = result.failedIds.toSet()
-                        val succeededPhotos = photosToDelete.filter { it.id !in failedIds }
-                        val remainingPhotos = photosToDelete.filter { it.id in failedIds }
-                        val succeededIds = succeededPhotos.map { it.id }
-                        if (succeededIds.isNotEmpty()) {
-                            statusRepository.clearStatuses(succeededIds)
-                        }
-                        val freedBytes = succeededPhotos.sumOf { it.sizeBytes }
-                        _uiState.value = TrashSummaryUiState(
-                            trashedPhotos = remainingPhotos,
-                            totalBytes = remainingPhotos.sumOf { it.sizeBytes },
-                            isDeleting = false,
-                            canConfirmTrash = remainingPhotos.isNotEmpty(),
-                            canRecoverAll = remainingPhotos.isNotEmpty(),
-                            lastFreedBytes = if (freedBytes > 0L) freedBytes else null,
-                            errorMessage = "Some photos could not be moved to trash",
-                        )
-                        if (remainingPhotos.isEmpty()) {
-                            onCompleted(freedBytes)
-                        }
-                    }
-
-                    DeleteResult.Cancelled -> {
-                        _uiState.update { state ->
-                            state.copy(
-                                isDeleting = false,
-                                canConfirmTrash = state.trashedPhotos.isNotEmpty(),
-                                canRecoverAll = state.trashedPhotos.isNotEmpty(),
-                                errorMessage = null,
-                            )
-                        }
-                    }
+                for (photo in photosToDelete) {
+                    statusRepository.saveStatus(
+                        photoId = photo.id,
+                        month = currentMonth,
+                        year = currentYear,
+                        decision = ClassificationDecision.IN_TRASH,
+                    )
+                    movedIds.add(photo.id)
                 }
+                val movedBytes = photosToDelete.sumOf { it.sizeBytes }
+                _uiState.value = TrashSummaryUiState(
+                    trashedPhotos = emptyList(),
+                    totalBytes = 0L,
+                    isDeleting = false,
+                    canConfirmTrash = false,
+                    canRecoverAll = false,
+                    lastFreedBytes = movedBytes,
+                    errorMessage = null,
+                )
+                onCompleted(movedBytes)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                for (id in movedIds) {
+                    runCatching {
+                        statusRepository.saveStatus(
+                            photoId = id,
+                            month = currentMonth,
+                            year = currentYear,
+                            decision = ClassificationDecision.DELETE,
+                        )
+                    }
+                }
                 _uiState.update { state ->
                     state.copy(
                         isDeleting = false,
                         canConfirmTrash = state.trashedPhotos.isNotEmpty(),
                         canRecoverAll = state.trashedPhotos.isNotEmpty(),
-                        errorMessage = e.message ?: "Failed to move photos to trash",
+                        errorMessage = e.message ?: "Failed to send photos to trash bin",
                     )
                 }
             }

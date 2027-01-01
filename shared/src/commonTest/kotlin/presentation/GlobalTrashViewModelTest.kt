@@ -76,12 +76,12 @@ class GlobalTrashViewModelTest {
     )
 
     @Test
-    fun groupsTrashedPhotosDescendingByMonthAndComputesTotals() = runTest {
+    fun groupsOnlyConfirmedInTrashPhotosDescendingByMonthAndComputesTotals() = runTest {
         val statusRepo = FakePhotoStatusRepository().apply {
-            statuses["d1"] = ClassificationDecision.DELETE
-            statuses["d2"] = ClassificationDecision.KEEP
-            statuses["n1"] = ClassificationDecision.DELETE
-            statuses["n2"] = ClassificationDecision.DELETE
+            statuses["d1"] = ClassificationDecision.IN_TRASH
+            statuses["d2"] = ClassificationDecision.DELETE // staged in month, must NOT appear yet
+            statuses["n1"] = ClassificationDecision.IN_TRASH
+            statuses["n2"] = ClassificationDecision.IN_TRASH
         }
         val viewModel = GlobalTrashViewModel(
             galleryRepository = FakeGalleryRepository(sampleGroups()),
@@ -106,8 +106,8 @@ class GlobalTrashViewModelTest {
     @Test
     fun recoverPhotoAndRecoverAllUpdateSectionsAndPersistence() = runTest {
         val statusRepo = FakePhotoStatusRepository().apply {
-            statuses["d1"] = ClassificationDecision.DELETE
-            statuses["n1"] = ClassificationDecision.DELETE
+            statuses["d1"] = ClassificationDecision.IN_TRASH
+            statuses["n1"] = ClassificationDecision.IN_TRASH
         }
         val viewModel = GlobalTrashViewModel(
             galleryRepository = FakeGalleryRepository(sampleGroups()),
@@ -137,8 +137,8 @@ class GlobalTrashViewModelTest {
     @Test
     fun confirmPermanentDeleteHandlesSuccessPartialAndCancelled() = runTest {
         val statusRepo = FakePhotoStatusRepository().apply {
-            statuses["d1"] = ClassificationDecision.DELETE
-            statuses["n1"] = ClassificationDecision.DELETE
+            statuses["d1"] = ClassificationDecision.IN_TRASH
+            statuses["n1"] = ClassificationDecision.IN_TRASH
         }
         val deleter = FakePhotoDeleter(result = DeleteResult.Cancelled)
         val viewModel = GlobalTrashViewModel(
@@ -162,7 +162,7 @@ class GlobalTrashViewModelTest {
 
         assertEquals(3_000L, freedBytes)
         assertFalse(statusRepo.statuses.containsKey("d1"))
-        assertEquals(ClassificationDecision.DELETE, statusRepo.statuses["n1"])
+        assertEquals(ClassificationDecision.IN_TRASH, statusRepo.statuses["n1"])
         assertEquals(1, viewModel.uiState.value.totalCount)
 
         // Success clears remaining

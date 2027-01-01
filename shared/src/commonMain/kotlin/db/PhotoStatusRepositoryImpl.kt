@@ -55,17 +55,21 @@ class PhotoStatusRepositoryImpl(
 
     private fun ClassificationDecision.toDbStatus(): String = when (this) {
         ClassificationDecision.KEEP -> STATUS_KEPT
-        ClassificationDecision.DELETE -> STATUS_TRASHED
+        ClassificationDecision.DELETE -> STATUS_PENDING_DELETE
+        ClassificationDecision.IN_TRASH -> STATUS_IN_TRASH
     }
 
     private fun String.toDecisionOrNull(): ClassificationDecision? = when (this) {
         STATUS_KEPT, "KEEP" -> ClassificationDecision.KEEP
-        STATUS_TRASHED, "DELETE" -> ClassificationDecision.DELETE
+        STATUS_PENDING_DELETE, STATUS_TRASHED_LEGACY, "DELETE" -> ClassificationDecision.DELETE
+        STATUS_IN_TRASH -> ClassificationDecision.IN_TRASH
         else -> null
     }
 
     private companion object {
         const val STATUS_KEPT = "KEPT"
-        const val STATUS_TRASHED = "TRASHED"
+        const val STATUS_PENDING_DELETE = "PENDING_DELETE"
+        const val STATUS_TRASHED_LEGACY = "TRASHED"
+        const val STATUS_IN_TRASH = "IN_TRASH"
     }
 }

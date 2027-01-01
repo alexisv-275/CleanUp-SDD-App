@@ -88,13 +88,17 @@ class GalleryViewModel(
                 .sortedWith(compareByDescending<MonthGroup> { it.year }.thenByDescending { it.month })
                 .map { group -> group.toSummaryUi(statuses) }
 
+            val globalTrashedPhotos = groups
+                .flatMap { it.photos }
+                .filter { photo -> statuses[photo.id] == ClassificationDecision.IN_TRASH }
+
             _uiState.value = GalleryUiState(
                 isLoading = false,
                 months = summaries,
                 totalPhotosCount = summaries.sumOf { it.totalPhotos },
                 totalReviewedCount = summaries.sumOf { it.reviewedCount },
-                totalTrashedCount = summaries.sumOf { it.trashedCount },
-                totalTrashedBytes = summaries.sumOf { it.trashedSizeBytes },
+                totalTrashedCount = globalTrashedPhotos.size,
+                totalTrashedBytes = globalTrashedPhotos.sumOf { it.sizeBytes },
                 errorMessage = null,
             )
         } catch (e: CancellationException) {

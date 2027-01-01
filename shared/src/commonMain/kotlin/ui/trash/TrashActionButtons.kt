@@ -65,12 +65,12 @@ fun TrashActionButtons(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Moving to Trash...",
+                    text = "Sending to Trash Bin...",
                     style = MaterialTheme.typography.labelLarge,
                 )
             } else {
                 Text(
-                    text = "Move to Trash • ${formatBytes(totalBytes)}",
+                    text = "Send to Trash Bin • ${formatBytes(totalBytes)}",
                     style = MaterialTheme.typography.labelLarge,
                 )
             }

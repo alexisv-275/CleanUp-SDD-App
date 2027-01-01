@@ -135,11 +135,42 @@ class GalleryViewModelTest {
         assertEquals(100, april.progressPercent)
         assertFalse(april.isCompleted)
 
-        // Global summary
+        // Global summary counts ONLY confirmed IN_TRASH photos (not pending DELETE inside months)
         assertEquals(6, state.totalPhotosCount)
         assertEquals(4, state.totalReviewedCount)
-        assertEquals(2, state.totalTrashedCount)
-        assertEquals(6_000L, state.totalTrashedBytes)
+        assertEquals(0, state.totalTrashedCount)
+        assertEquals(0L, state.totalTrashedBytes)
+    }
+
+    @Test
+    fun inTrashPhotosCountInGlobalHeaderAndAllowMonthToComplete() = runTest {
+        val aprilPhotos = listOf(
+            Photo(id = "a1", uri = "uri://a1", dateTaken = 200L, sizeBytes = 1_000L),
+            Photo(id = "a2", uri = "uri://a2", dateTaken = 100L, sizeBytes = 2_000L),
+        )
+        val galleryRepo = FakeGalleryRepository(
+            groups = listOf(
+                MonthGroup(month = 4, year = 2026, photos = aprilPhotos, reviewedCount = 0),
+            ),
+        )
+        val statusRepo = FakePhotoStatusRepository().apply {
+            seed("a1", 4, 2026, ClassificationDecision.KEEP)
+            seed("a2", 4, 2026, ClassificationDecision.IN_TRASH)
+        }
+
+        val viewModel = GalleryViewModel(
+            galleryRepository = galleryRepo,
+            statusRepository = statusRepo,
+            dispatcher = StandardTestDispatcher(testScheduler),
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        val april = state.months.single()
+        assertEquals(0, april.trashedCount)
+        assertTrue(april.isCompleted)
+        assertEquals(1, state.totalTrashedCount)
+        assertEquals(2_000L, state.totalTrashedBytes)
     }
 
     @Test

@@ -2,5 +2,6 @@ package model
 
 enum class ClassificationDecision {
     KEEP,
-    DELETE
+    DELETE,
+    IN_TRASH,
 }

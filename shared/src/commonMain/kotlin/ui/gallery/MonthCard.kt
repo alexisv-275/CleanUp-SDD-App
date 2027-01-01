@@ -133,7 +133,7 @@ fun MonthCard(
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
-                                text = "${month.trashedCount} in trash",
+                                text = "${month.trashedCount} pending",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = extendedColors.onTrashContainer,
                             )

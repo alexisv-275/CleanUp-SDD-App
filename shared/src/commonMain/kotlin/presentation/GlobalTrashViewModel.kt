@@ -189,7 +189,7 @@ class GlobalTrashViewModel(
                 .sortedWith(compareByDescending<MonthGroup> { it.year }.thenByDescending { it.month })
                 .mapNotNull { group ->
                     val trashed = group.photos
-                        .filter { statuses[it.id] == ClassificationDecision.DELETE }
+                        .filter { statuses[it.id] == ClassificationDecision.IN_TRASH }
                         .sortedByDescending { it.dateTaken }
                     if (trashed.isEmpty()) {
                         null

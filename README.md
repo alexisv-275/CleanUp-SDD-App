@@ -16,9 +16,9 @@ A fast, photo-first mobile gallery cleaner built with **Kotlin Multiplatform**, 
 - **Monthly Gallery Overview:** Automatically groups local photos chronologically by month/year with progress rings, reviewed counts, storage size, and pending trash badges.
 - **Tactile Swipe Classification:** Velocity-aware horizontal swipe (`VelocityTracker` + haptic feedback), subtle card-stack peek, `Undo` history, and alternative action buttons.
 - **Fullscreen Photo Inspection:** Tap any photo (in the card stack or inside the Trash Bin) for an uncropped full-bleed preview on `#05040A`.
-- **Two-Stage Safety Trash Flow:**
-  - **Per-Month Pull-Up Trash Bin:** Drag up the bottom bar to review trashed photos for the active month and move them to the system trash (recoverable for 30 days via `MediaStore.createTrashRequest` / `PHPhotoLibrary`).
-  - **Global Trash Bin:** Dedicated screen from the main header showing all staged photos across months, with per-photo recovery, `Recover All`, and permanent deletion (`MediaStore.createDeleteRequest`).
+- **Two-Stage Safety Trash Flow (`KEEP → PENDING_DELETE → IN_TRASH`):**
+  - **Per-Month Pull-Up Review Sheet:** Swiping left stages photos inside the active month (`PENDING_DELETE`); tapping **Send to Trash Bin** moves them into CleanUp's internal Trash Bin (`IN_TRASH`) and completes the month.
+  - **Global Trash Bin:** Dedicated screen from the main header showing all `IN_TRASH` photos across months, with per-photo recovery, `Recover All`, and permanent deletion (`MediaStore.createDeleteRequest` / `PHPhotoLibrary`).
 - **Offline Progress Persistence:** Every decision is persisted immediately with **SQLDelight** so you can pause and resume any month anytime.
 - **Obsidian Violet Design System:** Unified dark-only visual identity prototyped in Google Stitch and mapped 1:1 to Compose theme tokens.
 

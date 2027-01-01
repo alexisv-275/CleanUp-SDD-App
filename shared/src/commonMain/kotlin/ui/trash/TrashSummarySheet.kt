@@ -68,7 +68,7 @@ fun TrashSummarySheet(
                 .padding(bottom = 16.dp),
         ) {
             Text(
-                text = "Trash Bin",
+                text = "Selected for Trash",
                 style = MaterialTheme.typography.headlineLarge,
                 color = colorScheme.onSurface,
             )
@@ -76,7 +76,7 @@ fun TrashSummarySheet(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "${formatPhotoCount(uiState.trashedPhotos.size)} • ${formatBytes(uiState.totalBytes)} • Recoverable for 30 days",
+                text = "${formatPhotoCount(uiState.trashedPhotos.size)} • ${formatBytes(uiState.totalBytes)} • Ready to send to Trash Bin",
                 style = TabularMonoSmall,
                 color = colorScheme.onSurfaceVariant,
             )
